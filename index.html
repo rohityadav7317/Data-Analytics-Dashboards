@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataSphere — Analytics Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#08080a;
+  --ink2:#3d3d42;
+  --ink3:#8a8a94;
+  --paper:#f7f6f2;
+  --paper2:#eeecea;
+  --paper3:#e4e1dc;
+  --white:#ffffff;
+  --accent:#ff4f17;
+  --accent2:#0043ff;
+  --accent3:#00a86b;
+  --border:rgba(8,8,10,0.1);
+  --r:16px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Instrument Sans',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 3rem;height:64px;
+  background:rgba(247,246,242,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Clash Display',sans-serif;
+  font-size:20px;font-weight:700;
+  letter-spacing:-0.5px;
+  color:var(--ink);
+  text-decoration:none;
+}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-badge{
+  font-size:11px;font-weight:600;
+  background:var(--ink);color:var(--paper);
+  padding:6px 16px;border-radius:99px;
+  letter-spacing:0.03em;
+}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  padding:8rem 2rem 4rem;
+  position:relative;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 40%, rgba(255,79,23,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 60%, rgba(0,67,255,0.06) 0%, transparent 60%);
+  pointer-events:none;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(8,8,10,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8,8,10,0.04) 1px, transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+  mask-image:radial-gradient(ellipse 80% 80% at center, black 30%, transparent 80%);
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--ink3);
+  background:var(--white);
+  border:1px solid var(--border);
+  padding:6px 16px;border-radius:99px;
+  margin-bottom:2.5rem;
+  animation:fadeUp 0.6s ease both;
+}
+.hero-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+h1.hero-title{
+  font-family:'Clash Display',sans-serif;
+  font-size:clamp(52px,8vw,96px);
+  font-weight:700;
+  line-height:0.95;
+  letter-spacing:-3px;
+  color:var(--ink);
+  margin-bottom:2rem;
+  animation:fadeUp 0.6s 0.1s ease both;
+}
+h1.hero-title em{
+  font-family:'Instrument Serif',serif;
+  font-style:italic;
+  font-weight:400;
+  color:var(--accent);
+}
+.hero-sub{
+  font-size:18px;color:var(--ink2);
+  max-width:520px;line-height:1.7;
+  margin-bottom:3rem;
+  animation:fadeUp 0.6s 0.2s ease both;
+}
+.hero-cta{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp 0.6s 0.3s ease both;
+}
+.btn-primary{
+  font-family:'Instrument Sans',sans-serif;
+  font-size:14px;font-weight:600;
+  background:var(--ink);color:var(--paper);
+  padding:14px 28px;border-radius:99px;
+  text-decoration:none;
+  transition:transform 0.2s, background 0.2s;
+  letter-spacing:0.01em;
+}
+.btn-primary:hover{background:#111;transform:translateY(-2px)}
+.btn-secondary{
+  font-family:'Instrument Sans',sans-serif;
+  font-size:14px;font-weight:500;
+  color:var(--ink2);
+  padding:14px 28px;border-radius:99px;
+  text-decoration:none;
+  border:1px solid var(--border);
+  background:var(--white);
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+.btn-secondary:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,0.08)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* STATS STRIP */
+.stats-strip{
+  display:flex;align-items:stretch;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:var(--white);
+  animation:fadeUp 0.6s 0.4s ease both;
+}
+.stat-item{
+  flex:1;padding:2rem;
+  display:flex;flex-direction:column;gap:4px;
+  border-right:1px solid var(--border);
+}
+.stat-item:last-child{border-right:none}
+.stat-num{
+  font-family:'Clash Display',sans-serif;
+  font-size:32px;font-weight:700;letter-spacing:-1px;
+  color:var(--ink);
+}
+.stat-num span{color:var(--accent);font-size:20px}
+.stat-desc{font-size:12px;color:var(--ink3);font-weight:500;text-transform:uppercase;letter-spacing:0.06em}
+
+/* CARDS SECTION */
+.section{
+  max-width:1200px;margin:0 auto;
+  padding:6rem 2rem;
+}
+.section-header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:3rem;
+}
+.section-label{
+  font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:8px;
+}
+.section-title{
+  font-family:'Clash Display',sans-serif;
+  font-size:clamp(32px,4vw,48px);
+  font-weight:700;letter-spacing:-1.5px;
+  line-height:1.05;
+}
+.section-count{
+  font-family:'Clash Display',sans-serif;
+  font-size:80px;font-weight:700;
+  color:var(--paper3);
+  line-height:1;
+  letter-spacing:-3px;
+  user-select:none;
+}
+
+/* PROJECT CARDS */
+.projects{display:flex;flex-direction:column;gap:2px}
+.project-card{
+  display:grid;
+  grid-template-columns:1fr 1.2fr;
+  background:var(--white);
+  border-radius:var(--r);
+  overflow:hidden;
+  text-decoration:none;
+  color:inherit;
+  border:1px solid var(--border);
+  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s;
+  margin-bottom:16px;
+  position:relative;
+}
+.project-card:hover{
+  transform:translateY(-6px) scale(1.005);
+  box-shadow:0 20px 60px rgba(0,0,0,0.1);
+}
+.project-card-left{
+  padding:3rem;
+  display:flex;flex-direction:column;
+  justify-content:space-between;
+  border-right:1px solid var(--border);
+}
+.project-card-right{
+  padding:2rem;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  overflow:hidden;
+  min-height:280px;
+}
+.project-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+  padding:5px 12px;border-radius:99px;
+  margin-bottom:1.5rem;
+  width:fit-content;
+}
+.project-number{
+  font-family:'Clash Display',sans-serif;
+  font-size:11px;font-weight:600;
+  color:var(--ink3);letter-spacing:0.1em;
+  margin-bottom:8px;
+}
+.project-title{
+  font-family:'Clash Display',sans-serif;
+  font-size:clamp(26px,3vw,36px);
+  font-weight:700;letter-spacing:-1px;
+  line-height:1.1;margin-bottom:1rem;
+}
+.project-desc{
+  font-size:14px;color:var(--ink2);
+  line-height:1.7;margin-bottom:2rem;
+  max-width:380px;
+}
+.project-metrics{
+  display:flex;gap:2rem;flex-wrap:wrap;
+}
+.p-metric-val{
+  font-family:'Clash Display',sans-serif;
+  font-size:22px;font-weight:700;letter-spacing:-0.5px;
+}
+.p-metric-label{font-size:11px;color:var(--ink3);font-weight:500;margin-top:2px}
+.open-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;
+  padding:10px 20px;border-radius:99px;
+  margin-top:2rem;
+  transition:gap 0.2s;
+  width:fit-content;
+}
+.project-card:hover .open-btn{gap:12px}
+
+/* MOCK PREVIEW CHARTS */
+.preview-chart{
+  width:100%;height:100%;
+  position:relative;
+}
+.bar-preview{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 8px}
+.bar-p{border-radius:4px 4px 0 0;flex:1;min-width:20px;transition:opacity 0.2s}
+.donut-preview{position:relative;width:100px;height:100px}
+.line-preview svg{width:100%;height:100px}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{
+  font-family:'Clash Display',sans-serif;
+  font-size:18px;font-weight:700;letter-spacing:-0.5px;
+}
+.footer-logo span{color:var(--accent)}
+.footer-note{font-size:12px;color:var(--ink3)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:12px;color:var(--ink3);text-decoration:none;transition:color 0.2s}
+.footer-links a:hover{color:var(--ink)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--paper2)}
+::-webkit-scrollbar-thumb{background:var(--paper3);border-radius:3px}
+
+@media(max-width:768px){
+  nav{padding:0 1.5rem}
+  .project-card{grid-template-columns:1fr}
+  .project-card-right{display:none}
+  .stats-strip{flex-wrap:wrap}
+  .stat-item{min-width:50%;border-bottom:1px solid var(--border)}
+  .section-count{display:none}
+  footer{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">Data<span>Sphere</span></a>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="ecommerce.html">Ecommerce</a></li>
+    <li><a href="hr.html">HR</a></li>
+    <li><a href="finance.html">Finance</a></li>
+  </ul>
+  <span class="nav-badge">FY 2024</span>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-eyebrow">Analytics Suite · 3 Dashboards</div>
+  <h1 class="hero-title">Data that<br><em>speaks</em><br>for itself.</h1>
+  <p class="hero-sub">Enterprise-grade analytics dashboards for ecommerce, human resources, and financial performance — built for clarity and precision.</p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary">Explore Projects →</a>
+    <a href="ecommerce.html" class="btn-secondary">Quick Preview</a>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-num">3<span>×</span></div>
+    <div class="stat-desc">Live Dashboards</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">12<span>+</span></div>
+    <div class="stat-desc">Interactive Charts</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">₹4.8<span>Cr</span></div>
+    <div class="stat-desc">Revenue Tracked</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">1.2<span>K</span></div>
+    <div class="stat-desc">Employees Analysed</div>
+  </div>
+</div>
+
+<div class="section" id="projects">
+  <div class="section-header">
+    <div>
+      <div class="section-label">All Projects</div>
+      <div class="section-title">Analytics<br>Dashboards</div>
+    </div>
+    <div class="section-count">03</div>
+  </div>
+
+  <div class="projects">
+
+    <!-- Ecommerce -->
+    <a class="project-card" href="ecommerce.html">
+      <div class="project-card-left">
+        <div>
+          <span class="project-tag" style="background:#fff3ef;color:#cc3300;border:1px solid rgba(255,79,23,0.2)">
+            <span style="width:6px;height:6px;border-radius:50%;background:#ff4f17"></span>
+            Ecommerce
+          </span>
+          <div class="project-number">01 / 03</div>
+          <div class="project-title">Sales<br>Dashboard</div>
+          <p class="project-desc">Deep-dive into revenue trends, product performance, category splits, and fulfilment metrics across a ₹84.2L sales period.</p>
+        </div>
+        <div>
+          <div class="project-metrics">
+            <div>
+              <div class="p-metric-val" style="color:#ff4f17">₹84.2L</div>
+              <div class="p-metric-label">Total Revenue</div>
+            </div>
+            <div>
+              <div class="p-metric-val">6,341</div>
+              <div class="p-metric-label">Orders</div>
+            </div>
+            <div>
+              <div class="p-metric-val" style="color:#00a86b">+18.4%</div>
+              <div class="p-metric-label">MoM Growth</div>
+            </div>
+          </div>
+          <div class="open-btn" style="background:#fff3ef;color:#cc3300;border:1px solid rgba(255,79,23,0.2)">
+            Open Dashboard <span>→</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card-right" style="background:linear-gradient(135deg,#fff7f5 0%,#fff3ef 100%)">
+        <div style="width:100%;padding:1rem">
+          <div style="font-size:11px;color:#cc3300;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px">Monthly Revenue</div>
+          <div class="bar-preview">
+            <div class="bar-p" style="height:55%;background:rgba(255,79,23,0.2)"></div>
+            <div class="bar-p" style="height:65%;background:rgba(255,79,23,0.3)"></div>
+            <div class="bar-p" style="height:62%;background:rgba(255,79,23,0.25)"></div>
+            <div class="bar-p" style="height:75%;background:rgba(255,79,23,0.4)"></div>
+            <div class="bar-p" style="height:72%;background:rgba(255,79,23,0.35)"></div>
+            <div class="bar-p" style="height:100%;background:#ff4f17"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#cc3300;opacity:0.6;padding:4px 8px 0;font-weight:500">
+            <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+          </div>
+          <div style="margin-top:1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="background:white;border-radius:10px;padding:12px;border:1px solid rgba(255,79,23,0.12)">
+              <div style="font-size:10px;color:#cc3300;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em">Electronics</div>
+              <div style="font-size:20px;font-weight:700;color:#ff4f17;font-family:'Clash Display',sans-serif">38%</div>
+            </div>
+            <div style="background:white;border-radius:10px;padding:12px;border:1px solid rgba(255,79,23,0.12)">
+              <div style="font-size:10px;color:#cc3300;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em">Fashion</div>
+              <div style="font-size:20px;font-weight:700;color:#ff4f17;font-family:'Clash Display',sans-serif">26%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- HR -->
+    <a class="project-card" href="hr.html">
+      <div class="project-card-left">
+        <div>
+          <span class="project-tag" style="background:#eff6ff;color:#1d4ed8;border:1px solid rgba(0,67,255,0.2)">
+            <span style="width:6px;height:6px;border-radius:50%;background:#0043ff"></span>
+            Human Resources
+          </span>
+          <div class="project-number">02 / 03</div>
+          <div class="project-title">HR<br>Analytics</div>
+          <p class="project-desc">Complete workforce intelligence — headcount, attrition trends, department breakdowns, salary bands, and end-to-end hiring funnel analysis.</p>
+        </div>
+        <div>
+          <div class="project-metrics">
+            <div>
+              <div class="p-metric-val" style="color:#0043ff">1,248</div>
+              <div class="p-metric-label">Headcount</div>
+            </div>
+            <div>
+              <div class="p-metric-val" style="color:#dc2626">11.3%</div>
+              <div class="p-metric-label">Attrition</div>
+            </div>
+            <div>
+              <div class="p-metric-val">87</div>
+              <div class="p-metric-label">Open Roles</div>
+            </div>
+          </div>
+          <div class="open-btn" style="background:#eff6ff;color:#1d4ed8;border:1px solid rgba(0,67,255,0.2)">
+            Open Dashboard <span>→</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card-right" style="background:linear-gradient(135deg,#f5f8ff 0%,#eef3ff 100%)">
+        <div style="width:100%;padding:1rem">
+          <div style="font-size:11px;color:#1d4ed8;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:16px">Dept. Headcount</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:11px;color:#1d4ed8;min-width:80px;font-weight:500">Engineering</span>
+              <div style="flex:1;height:8px;background:rgba(0,67,255,0.1);border-radius:4px;overflow:hidden"><div style="width:100%;height:100%;background:#0043ff;border-radius:4px"></div></div>
+              <span style="font-size:11px;color:#1d4ed8;font-weight:600;min-width:28px;text-align:right">340</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:11px;color:#1d4ed8;min-width:80px;font-weight:500">Sales</span>
+              <div style="flex:1;height:8px;background:rgba(0,67,255,0.1);border-radius:4px;overflow:hidden"><div style="width:65%;height:100%;background:#0043ff;border-radius:4px;opacity:0.7"></div></div>
+              <span style="font-size:11px;color:#1d4ed8;font-weight:600;min-width:28px;text-align:right">220</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:11px;color:#1d4ed8;min-width:80px;font-weight:500">Operations</span>
+              <div style="flex:1;height:8px;background:rgba(0,67,255,0.1);border-radius:4px;overflow:hidden"><div style="width:56%;height:100%;background:#0043ff;border-radius:4px;opacity:0.6"></div></div>
+              <span style="font-size:11px;color:#1d4ed8;font-weight:600;min-width:28px;text-align:right">190</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:11px;color:#1d4ed8;min-width:80px;font-weight:500">Product</span>
+              <div style="flex:1;height:8px;background:rgba(0,67,255,0.1);border-radius:4px;overflow:hidden"><div style="width:41%;height:100%;background:#0043ff;border-radius:4px;opacity:0.5"></div></div>
+              <span style="font-size:11px;color:#1d4ed8;font-weight:600;min-width:28px;text-align:right">140</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:11px;color:#1d4ed8;min-width:80px;font-weight:500">HR</span>
+              <div style="flex:1;height:8px;background:rgba(0,67,255,0.1);border-radius:4px;overflow:hidden"><div style="width:24%;height:100%;background:#0043ff;border-radius:4px;opacity:0.4"></div></div>
+              <span style="font-size:11px;color:#1d4ed8;font-weight:600;min-width:28px;text-align:right">80</span>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:12px;background:white;border-radius:10px;border:1px solid rgba(0,67,255,0.12);display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:10px;color:#1d4ed8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Avg Tenure</div>
+              <div style="font-size:22px;font-weight:700;color:#0043ff;font-family:'Clash Display',sans-serif">3.4 yrs</div>
+            </div>
+            <div>
+              <div style="font-size:10px;color:#1d4ed8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Added Q2</div>
+              <div style="font-size:22px;font-weight:700;color:#0043ff;font-family:'Clash Display',sans-serif">+64</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Finance -->
+    <a class="project-card" href="finance.html">
+      <div class="project-card-left">
+        <div>
+          <span class="project-tag" style="background:#f0fdf4;color:#15803d;border:1px solid rgba(0,168,107,0.2)">
+            <span style="width:6px;height:6px;border-radius:50%;background:#00a86b"></span>
+            Finance
+          </span>
+          <div class="project-number">03 / 03</div>
+          <div class="project-title">Financial<br>Performance</div>
+          <p class="project-desc">Full P&L summary, quarterly revenue vs expense analysis, cash flow monitoring, and expense category breakdown for ₹4.8 Cr in revenue.</p>
+        </div>
+        <div>
+          <div class="project-metrics">
+            <div>
+              <div class="p-metric-val" style="color:#00a86b">₹4.8Cr</div>
+              <div class="p-metric-label">Revenue</div>
+            </div>
+            <div>
+              <div class="p-metric-val">15.1%</div>
+              <div class="p-metric-label">Net Margin</div>
+            </div>
+            <div>
+              <div class="p-metric-val" style="color:#00a86b">+22.4%</div>
+              <div class="p-metric-label">YoY Growth</div>
+            </div>
+          </div>
+          <div class="open-btn" style="background:#f0fdf4;color:#15803d;border:1px solid rgba(0,168,107,0.2)">
+            Open Dashboard <span>→</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card-right" style="background:linear-gradient(135deg,#f5fdf8 0%,#edfaf3 100%)">
+        <div style="width:100%;padding:1rem">
+          <div style="font-size:11px;color:#15803d;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px">Rev vs Expenses</div>
+          <div style="display:flex;align-items:flex-end;gap:8px;height:110px;margin-bottom:4px">
+            <div style="display:flex;gap:3px;align-items:flex-end;flex:1">
+              <div style="flex:1;height:66%;background:#00a86b;border-radius:3px 3px 0 0;opacity:0.7"></div>
+              <div style="flex:1;height:57%;background:#dc2626;border-radius:3px 3px 0 0;opacity:0.5"></div>
+            </div>
+            <div style="display:flex;gap:3px;align-items:flex-end;flex:1">
+              <div style="flex:1;height:77%;background:#00a86b;border-radius:3px 3px 0 0;opacity:0.75"></div>
+              <div style="flex:1;height:61%;background:#dc2626;border-radius:3px 3px 0 0;opacity:0.5"></div>
+            </div>
+            <div style="display:flex;gap:3px;align-items:flex-end;flex:1">
+              <div style="flex:1;height:82%;background:#00a86b;border-radius:3px 3px 0 0;opacity:0.8"></div>
+              <div style="flex:1;height:66%;background:#dc2626;border-radius:3px 3px 0 0;opacity:0.5"></div>
+            </div>
+            <div style="display:flex;gap:3px;align-items:flex-end;flex:1">
+              <div style="flex:1;height:100%;background:#00a86b;border-radius:3px 3px 0 0"></div>
+              <div style="flex:1;height:74%;background:#dc2626;border-radius:3px 3px 0 0;opacity:0.5"></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#15803d;opacity:0.6;font-weight:500;padding:0 2px">
+            <span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:6px;font-size:11px">
+            <span style="display:flex;align-items:center;gap:4px;color:#15803d;font-weight:500"><span style="width:8px;height:8px;border-radius:2px;background:#00a86b"></span>Revenue</span>
+            <span style="display:flex;align-items:center;gap:4px;color:#dc2626;font-weight:500"><span style="width:8px;height:8px;border-radius:2px;background:#dc2626;opacity:0.6"></span>Expenses</span>
+          </div>
+          <div style="margin-top:12px;padding:12px;background:white;border-radius:10px;border:1px solid rgba(0,168,107,0.15);display:flex;justify-content:space-between">
+            <div>
+              <div style="font-size:10px;color:#15803d;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Net Profit</div>
+              <div style="font-size:20px;font-weight:700;color:#00a86b;font-family:'Clash Display',sans-serif">₹72.6L</div>
+            </div>
+            <div>
+              <div style="font-size:10px;color:#15803d;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">EBITDA</div>
+              <div style="font-size:20px;font-weight:700;color:#00a86b;font-family:'Clash Display',sans-serif">21.7%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Data<span>Sphere</span></div>
+  <div class="footer-links">
+    <a href="ecommerce.html">Ecommerce</a>
+    <a href="hr.html">HR Analytics</a>
+    <a href="finance.html">Finance</a>
+  </div>
+  <div class="footer-note">Sample data · Built with Chart.js · FY 2024</div>
+</footer>
+
+</body>
+</html>

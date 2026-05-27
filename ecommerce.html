@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecommerce Sales — DataSphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fdf9f7;
+  --surface:#ffffff;
+  --surface2:#f7f2ee;
+  --surface3:#ede8e3;
+  --ink:#0a0806;
+  --ink2:#4a4440;
+  --ink3:#9a9490;
+  --accent:#ff4f17;
+  --accent-light:#fff3ef;
+  --green:#15803d;
+  --green-bg:#f0fdf4;
+  --red:#c0392b;
+  --red-bg:#fef2f2;
+  --blue:#1d4ed8;
+  --border:rgba(10,8,6,0.08);
+  --r:14px;
+  --rr:20px;
+}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+/* TOP BAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:60px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+}
+.topbar-brand{display:flex;align-items:center;gap:12px}
+.back-btn{
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:500;color:var(--ink3);
+  text-decoration:none;padding:6px 12px;
+  border:1px solid var(--border);border-radius:99px;
+  background:var(--surface2);
+  transition:color 0.2s;
+}
+.back-btn:hover{color:var(--ink)}
+.page-title{
+  font-family:'Clash Display',sans-serif;
+  font-size:16px;font-weight:600;letter-spacing:-0.3px;
+}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.period-pill{
+  font-size:11px;font-weight:600;
+  background:var(--accent-light);color:var(--accent);
+  padding:5px 12px;border-radius:99px;
+  border:1px solid rgba(255,79,23,0.2);
+}
+.live-dot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* LAYOUT */
+.page{max-width:1320px;margin:0 auto;padding:2rem 2.5rem 4rem}
+
+/* HERO METRICS */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  border-radius:var(--rr);
+  overflow:hidden;
+  margin-bottom:2rem;
+}
+.kpi{
+  background:var(--surface);
+  padding:1.8rem 2rem;
+  position:relative;
+  overflow:hidden;
+}
+.kpi::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+}
+.kpi-1::before{background:var(--accent)}
+.kpi-2::before{background:#7c3aed}
+.kpi-3::before{background:var(--green)}
+.kpi-4::before{background:#d97706}
+.kpi-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:10px}
+.kpi-value{
+  font-family:'Clash Display',sans-serif;
+  font-size:36px;font-weight:700;letter-spacing:-1.5px;
+  line-height:1;margin-bottom:8px;
+}
+.kpi-delta{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;font-weight:600;
+  padding:3px 8px;border-radius:99px;
+}
+.delta-up{background:var(--green-bg);color:var(--green)}
+.delta-down{background:var(--red-bg);color:var(--red)}
+.kpi-sub{font-size:12px;color:var(--ink3);margin-top:6px}
+
+/* SECTION LABEL */
+.sect{
+  font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:1rem;display:flex;align-items:center;gap:8px;
+}
+.sect::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* CHART GRID */
+.chart-row{display:grid;gap:16px;margin-bottom:1.5rem}
+.r-2{grid-template-columns:1.6fr 1fr}
+.r-2b{grid-template-columns:1fr 1fr}
+
+.panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--rr);
+  padding:1.8rem 2rem;
+}
+.panel-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:1.5rem;
+}
+.panel-title{
+  font-family:'Clash Display',sans-serif;
+  font-size:17px;font-weight:600;letter-spacing:-0.3px;
+}
+.panel-sub{font-size:12px;color:var(--ink3);margin-top:2px}
+.panel-badge{
+  font-size:11px;font-weight:600;
+  padding:4px 10px;border-radius:99px;
+}
+
+/* PRODUCT LIST */
+.prod-list{display:flex;flex-direction:column;gap:0}
+.prod-item{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+.prod-item:last-child{border-bottom:none}
+.prod-rank{
+  font-family:'Clash Display',sans-serif;
+  font-size:13px;font-weight:700;color:var(--ink3);
+  min-width:22px;
+}
+.prod-info{flex:1}
+.prod-name{font-size:14px;font-weight:500;margin-bottom:6px}
+.prod-bar-bg{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.prod-bar-fill{height:100%;border-radius:2px}
+.prod-rev{
+  font-family:'Clash Display',sans-serif;
+  font-size:15px;font-weight:600;
+  letter-spacing:-0.3px;
+  min-width:65px;text-align:right;
+}
+.prod-change{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;margin-top:2px;text-align:right}
+
+/* STATUS */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.status-item{
+  background:var(--surface2);
+  border-radius:var(--r);
+  padding:1rem 1.2rem;
+}
+.status-val{
+  font-family:'Clash Display',sans-serif;
+  font-size:28px;font-weight:700;letter-spacing:-1px;
+  line-height:1;
+}
+.status-lbl{font-size:11px;color:var(--ink3);font-weight:500;margin-top:4px;text-transform:uppercase;letter-spacing:0.05em}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--ink2)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* FOOTER */
+.dash-footer{
+  margin-top:3rem;padding-top:1.5rem;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--ink3);
+  flex-wrap:wrap;gap:8px;
+}
+.dash-footer a{color:var(--accent);text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <a class="back-btn" href="index.html">← Back</a>
+    <div class="page-title">🛒 Ecommerce Sales Dashboard</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-dot"><span class="dot"></span>Live data</div>
+    <div class="period-pill">Jun 2024</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi kpi-1">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-value" style="color:var(--accent)">₹84.2L</div>
+      <div><span class="kpi-delta delta-up">↑ 18.4%</span></div>
+      <div class="kpi-sub">vs ₹71.1L last month</div>
+    </div>
+    <div class="kpi kpi-2">
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-value" style="color:#7c3aed">6,341</div>
+      <div><span class="kpi-delta delta-up">↑ 12.1%</span></div>
+      <div class="kpi-sub">678 more than May</div>
+    </div>
+    <div class="kpi kpi-3">
+      <div class="kpi-label">Avg Order Value</div>
+      <div class="kpi-value" style="color:var(--green)">₹1,328</div>
+      <div><span class="kpi-delta delta-up">↑ 5.6%</span></div>
+      <div class="kpi-sub">₹71 higher than target</div>
+    </div>
+    <div class="kpi kpi-4">
+      <div class="kpi-label">Return Rate</div>
+      <div class="kpi-value" style="color:#d97706">4.2%</div>
+      <div><span class="kpi-delta delta-down">↑ 0.8%</span></div>
+      <div class="kpi-sub">269 returns this month</div>
+    </div>
+  </div>
+
+  <!-- Row 1 -->
+  <div class="sect">Revenue & Category Analysis</div>
+  <div class="chart-row r-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Monthly Revenue Trend</div>
+          <div class="panel-sub">Jan – Jun 2024 · ₹ Lakhs</div>
+        </div>
+        <span class="panel-badge" style="background:var(--accent-light);color:var(--accent)">+₹32.2L YTD</span>
+      </div>
+      <div style="position:relative;height:260px"><canvas id="revenueChart" role="img" aria-label="Monthly revenue trend bar chart Jan to Jun 2024">Revenue grew from ₹52L in Jan to ₹84.2L in Jun.</canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Sales by Category</div>
+          <div class="panel-sub">Share of total revenue</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#ff4f17"></span>Electronics 38%</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#7c3aed"></span>Fashion 26%</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span>Home 19%</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#0891b2"></span>Beauty 17%</span>
+      </div>
+      <div style="position:relative;height:220px"><canvas id="categoryChart" role="img" aria-label="Donut chart — Electronics 38%, Fashion 26%, Home 19%, Beauty 17%">Category split of sales.</canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="sect">Products & Fulfilment</div>
+  <div class="chart-row r-2b">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Top Performing Products</div>
+          <div class="panel-sub">By revenue · June 2024</div>
+        </div>
+        <span class="panel-badge" style="background:var(--surface2);color:var(--ink2)">Top 5</span>
+      </div>
+      <div class="prod-list">
+        <div class="prod-item">
+          <span class="prod-rank">#1</span>
+          <div class="prod-info">
+            <div class="prod-name">iPhone 15 Pro</div>
+            <div class="prod-bar-bg"><div class="prod-bar-fill" style="width:94%;background:#ff4f17"></div></div>
+          </div>
+          <div>
+            <div class="prod-rev" style="color:var(--accent)">₹14.2L</div>
+            <div class="prod-change" style="background:var(--green-bg);color:var(--green)">+22%</div>
+          </div>
+        </div>
+        <div class="prod-item">
+          <span class="prod-rank">#2</span>
+          <div class="prod-info">
+            <div class="prod-name">Samsung TV 55"</div>
+            <div class="prod-bar-bg"><div class="prod-bar-fill" style="width:76%;background:#7c3aed"></div></div>
+          </div>
+          <div>
+            <div class="prod-rev" style="color:#7c3aed">₹11.4L</div>
+            <div class="prod-change" style="background:#f5f3ff;color:#7c3aed">+15%</div>
+          </div>
+        </div>
+        <div class="prod-item">
+          <span class="prod-rank">#3</span>
+          <div class="prod-info">
+            <div class="prod-name">Nike Air Max 2024</div>
+            <div class="prod-bar-bg"><div class="prod-bar-fill" style="width:59%;background:#d97706"></div></div>
+          </div>
+          <div>
+            <div class="prod-rev" style="color:#d97706">₹8.9L</div>
+            <div class="prod-change" style="background:#fffbeb;color:#d97706">+9%</div>
+          </div>
+        </div>
+        <div class="prod-item">
+          <span class="prod-rank">#4</span>
+          <div class="prod-info">
+            <div class="prod-name">Dyson V12 Detect</div>
+            <div class="prod-bar-bg"><div class="prod-bar-fill" style="width:44%;background:#0891b2"></div></div>
+          </div>
+          <div>
+            <div class="prod-rev" style="color:#0891b2">₹6.3L</div>
+            <div class="prod-change" style="background:#ecfeff;color:#0891b2">+18%</div>
+          </div>
+        </div>
+        <div class="prod-item">
+          <span class="prod-rank">#5</span>
+          <div class="prod-info">
+            <div class="prod-name">Sony WH-1000XM5</div>
+            <div class="prod-bar-bg"><div class="prod-bar-fill" style="width:32%;background:#16a34a"></div></div>
+          </div>
+          <div>
+            <div class="prod-rev" style="color:#16a34a">₹4.8L</div>
+            <div class="prod-change" style="background:var(--green-bg);color:var(--green)">+7%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Order Status</div>
+          <div class="panel-sub">6,341 total orders</div>
+        </div>
+      </div>
+      <div style="position:relative;height:200px"><canvas id="statusChart" role="img" aria-label="Horizontal bar showing order status — Delivered 71%, In Transit 18%, Processing 8%, Returned 3%">Order fulfilment breakdown.</canvas></div>
+      <div class="status-grid">
+        <div class="status-item">
+          <div class="status-val" style="color:var(--green)">4,502</div>
+          <div class="status-lbl">Delivered</div>
+        </div>
+        <div class="status-item">
+          <div class="status-val" style="color:var(--blue)">1,141</div>
+          <div class="status-lbl">In Transit</div>
+        </div>
+        <div class="status-item">
+          <div class="status-val" style="color:#d97706">429</div>
+          <div class="status-lbl">Processing</div>
+        </div>
+        <div class="status-item">
+          <div class="status-val" style="color:var(--red)">269</div>
+          <div class="status-lbl">Returned</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-footer">
+    <span>DataSphere Analytics · Ecommerce Dashboard · H1 2024</span>
+    <span>Sample data for demonstration · <a href="index.html">← All Dashboards</a></span>
+  </div>
+</div>
+
+<script>
+const g='rgba(10,8,6,0.06)';const t='#9a9490';
+new Chart(document.getElementById('revenueChart'),{
+  type:'bar',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[{
+      label:'Revenue (₹L)',
+      data:[52,61,58,71,68,84],
+      backgroundColor:['rgba(255,79,23,0.2)','rgba(255,79,23,0.3)','rgba(255,79,23,0.25)','rgba(255,79,23,0.4)','rgba(255,79,23,0.5)','#ff4f17'],
+      borderRadius:8,borderSkipped:false,
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'₹'+c.raw+'L'}}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:t,font:{size:12,weight:'500'}}},
+      y:{grid:{color:g},border:{dash:[4,4]},ticks:{color:t,font:{size:11},callback:v=>'₹'+v+'L'}}
+    }
+  }
+});
+new Chart(document.getElementById('categoryChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Electronics','Fashion','Home & Living','Beauty'],
+    datasets:[{data:[38,26,19,17],backgroundColor:['#ff4f17','#7c3aed','#d97706','#0891b2'],borderWidth:4,borderColor:'#fff',hoverBorderWidth:4}]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'65%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+'%'}}}
+  }
+});
+new Chart(document.getElementById('statusChart'),{
+  type:'bar',
+  data:{
+    labels:['Delivered','In Transit','Processing','Returned'],
+    datasets:[{data:[71,18,8,3],backgroundColor:['#16a34a','#1d4ed8','#d97706','#c0392b'],borderRadius:6,borderSkipped:false,barThickness:22}]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'%'}}},
+    scales:{
+      x:{max:80,grid:{color:g},border:{dash:[4,4]},ticks:{color:t,callback:v=>v+'%'}},
+      y:{grid:{display:false},ticks:{color:t,font:{size:12}}}
+    }
+  }
+});
+</script>
+</body>
+</html>

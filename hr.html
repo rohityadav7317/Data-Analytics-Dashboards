@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Analytics — DataSphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;
+  --surface:#161b22;
+  --surface2:#21262d;
+  --surface3:#30363d;
+  --ink:#e6edf3;
+  --ink2:#8b949e;
+  --ink3:#484f58;
+  --accent:#4493f8;
+  --accent-dim:rgba(68,147,248,0.12);
+  --green:#3fb950;
+  --green-dim:rgba(63,185,80,0.12);
+  --red:#f85149;
+  --red-dim:rgba(248,81,73,0.12);
+  --amber:#d29922;
+  --amber-dim:rgba(210,153,34,0.12);
+  --purple:#bc8cff;
+  --purple-dim:rgba(188,140,255,0.12);
+  --border:rgba(255,255,255,0.07);
+  --r:14px;
+  --rr:18px;
+}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:60px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+}
+.topbar-brand{display:flex;align-items:center;gap:12px}
+.back-btn{
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:500;color:var(--ink2);
+  text-decoration:none;padding:6px 12px;
+  border:1px solid var(--border);border-radius:99px;
+  background:var(--surface2);
+  transition:color 0.2s;
+}
+.back-btn:hover{color:var(--ink)}
+.page-title{font-family:'Clash Display',sans-serif;font-size:16px;font-weight:600;letter-spacing:-0.3px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.period-pill{font-size:11px;font-weight:600;background:var(--accent-dim);color:var(--accent);padding:5px 12px;border-radius:99px;border:1px solid rgba(68,147,248,0.25)}
+.live-dot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.dot{width:7px;height:7px;border-radius:50%;background:#3fb950;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.page{max-width:1320px;margin:0 auto;padding:2rem 2.5rem 4rem}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:2rem}
+.kpi{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--rr);
+  padding:1.6rem 1.8rem;
+  position:relative;overflow:hidden;
+}
+.kpi::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:2px;
+}
+.kpi-1::after{background:linear-gradient(90deg,var(--accent),transparent)}
+.kpi-2::after{background:linear-gradient(90deg,var(--red),transparent)}
+.kpi-3::after{background:linear-gradient(90deg,var(--green),transparent)}
+.kpi-4::after{background:linear-gradient(90deg,var(--amber),transparent)}
+.kpi-icon{font-size:22px;margin-bottom:12px}
+.kpi-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink2);margin-bottom:8px}
+.kpi-value{font-family:'Clash Display',sans-serif;font-size:34px;font-weight:700;letter-spacing:-1.5px;line-height:1;margin-bottom:10px}
+.kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px}
+.delta-up{background:var(--green-dim);color:var(--green)}
+.delta-down{background:var(--red-dim);color:var(--red)}
+.delta-neutral{background:var(--surface2);color:var(--ink2)}
+.kpi-sub{font-size:12px;color:var(--ink2);margin-top:6px}
+
+/* SECTION */
+.sect{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.sect::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* CHART GRID */
+.chart-row{display:grid;gap:16px;margin-bottom:1.5rem}
+.r-2{grid-template-columns:1fr 1fr}
+.r-3{grid-template-columns:1.4fr 1fr 1fr}
+.r-2b{grid-template-columns:1fr 1.3fr}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--rr);padding:1.8rem 2rem}
+.panel-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem}
+.panel-title{font-family:'Clash Display',sans-serif;font-size:17px;font-weight:600;letter-spacing:-0.3px;color:var(--ink)}
+.panel-sub{font-size:12px;color:var(--ink2);margin-top:2px}
+.panel-badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px}
+
+/* FUNNEL */
+.funnel{display:flex;flex-direction:column;gap:10px}
+.funnel-row{display:flex;align-items:center;gap:12px}
+.funnel-label{font-size:12px;color:var(--ink2);min-width:90px;font-weight:500}
+.funnel-track{flex:1;height:28px;background:var(--surface2);border-radius:6px;overflow:hidden;position:relative}
+.funnel-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;color:#fff;min-width:44px;transition:width 0.5s ease}
+.funnel-pct{font-size:11px;color:var(--ink2);min-width:36px;text-align:right;font-weight:500}
+
+/* TENURE / SALARY BARS */
+.hbar-list{display:flex;flex-direction:column;gap:12px}
+.hbar-item{display:flex;align-items:center;gap:10px}
+.hbar-label{font-size:12px;color:var(--ink2);min-width:80px;font-weight:500}
+.hbar-track{flex:1;height:8px;background:var(--surface3);border-radius:4px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:4px}
+.hbar-val{font-size:12px;font-weight:600;color:var(--ink);min-width:32px;text-align:right}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--ink2)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+.dash-footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink2);flex-wrap:wrap;gap:8px}
+.dash-footer a{color:var(--accent);text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <a class="back-btn" href="index.html">← Back</a>
+    <div class="page-title">👥 HR Analytics Dashboard</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-dot"><span class="dot"></span>Live data</div>
+    <div class="period-pill">Q2 · 2024</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="kpi-grid">
+    <div class="kpi kpi-1">
+      <div class="kpi-icon">🏢</div>
+      <div class="kpi-label">Total Headcount</div>
+      <div class="kpi-value" style="color:var(--accent)">1,248</div>
+      <div><span class="kpi-delta delta-up">↑ +64 Q2</span></div>
+      <div class="kpi-sub">Across 6 departments</div>
+    </div>
+    <div class="kpi kpi-2">
+      <div class="kpi-icon">📉</div>
+      <div class="kpi-label">Attrition Rate</div>
+      <div class="kpi-value" style="color:var(--red)">11.3%</div>
+      <div><span class="kpi-delta delta-down">↑ 1.8% YoY</span></div>
+      <div class="kpi-sub">141 exits this quarter</div>
+    </div>
+    <div class="kpi kpi-3">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-label">Average Tenure</div>
+      <div class="kpi-value" style="color:var(--green)">3.4 yrs</div>
+      <div><span class="kpi-delta delta-neutral">Stable</span></div>
+      <div class="kpi-sub">↑ 0.2yr from last year</div>
+    </div>
+    <div class="kpi kpi-4">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-label">Open Positions</div>
+      <div class="kpi-value" style="color:var(--amber)">87</div>
+      <div><span class="kpi-delta delta-down">↑ 12 new</span></div>
+      <div class="kpi-sub">Avg time-to-fill: 24 days</div>
+    </div>
+  </div>
+
+  <div class="sect">Workforce Distribution</div>
+  <div class="chart-row r-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Department Headcount</div>
+          <div class="panel-sub">Total employees per department</div>
+        </div>
+        <span class="panel-badge" style="background:var(--accent-dim);color:var(--accent)">6 Depts</span>
+      </div>
+      <div style="position:relative;height:260px"><canvas id="deptChart" role="img" aria-label="Department headcount bar chart">Engineering 340, Sales 220, Ops 190, Product 140, HR 80, Finance 68.</canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Salary Band Split</div>
+          <div class="panel-sub">% employees per band</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#4493f8"></span>Below ₹5L — 18%</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#3fb950"></span>₹5–10L — 34%</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#d29922"></span>₹10–20L — 29%</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#bc8cff"></span>Above ₹20L — 19%</span>
+      </div>
+      <div style="position:relative;height:220px"><canvas id="salaryChart" role="img" aria-label="Salary band distribution donut chart">Band breakdown: Below 5L 18%, 5-10L 34%, 10-20L 29%, Above 20L 19%.</canvas></div>
+    </div>
+  </div>
+
+  <div class="sect">Attrition & Hiring</div>
+  <div class="chart-row r-2b">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Monthly Attrition Trend</div>
+          <div class="panel-sub">Jan – Jun 2024 · % attrition rate</div>
+        </div>
+        <span class="panel-badge" style="background:var(--red-dim);color:var(--red)">⚠ Rising</span>
+      </div>
+      <div style="position:relative;height:240px"><canvas id="attrChart" role="img" aria-label="Attrition rate trend line chart Jan to Jun 2024">Attrition rate rose from 9.1% in Jan to 11.3% in Jun.</canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Hiring Funnel</div>
+          <div class="panel-sub">Q2 2024 — Conversion analysis</div>
+        </div>
+        <span class="panel-badge" style="background:var(--green-dim);color:var(--green)">5.8% CVR</span>
+      </div>
+      <div class="funnel">
+        <div class="funnel-row">
+          <span class="funnel-label">Applications</span>
+          <div class="funnel-track"><div class="funnel-fill" style="width:100%;background:#4493f8">2,840</div></div>
+          <span class="funnel-pct">100%</span>
+        </div>
+        <div class="funnel-row">
+          <span class="funnel-label">Screened</span>
+          <div class="funnel-track"><div class="funnel-fill" style="width:62%;background:#3fb950">1,760</div></div>
+          <span class="funnel-pct">62%</span>
+        </div>
+        <div class="funnel-row">
+          <span class="funnel-label">Interviewed</span>
+          <div class="funnel-track"><div class="funnel-fill" style="width:28%;background:#d29922">800</div></div>
+          <span class="funnel-pct">28%</span>
+        </div>
+        <div class="funnel-row">
+          <span class="funnel-label">Offer Sent</span>
+          <div class="funnel-track"><div class="funnel-fill" style="width:11%;background:#f472b6">320</div></div>
+          <span class="funnel-pct">11%</span>
+        </div>
+        <div class="funnel-row">
+          <span class="funnel-label">Joined</span>
+          <div class="funnel-track"><div class="funnel-fill" style="width:6%;background:#bc8cff;min-width:48px">164</div></div>
+          <span class="funnel-pct">5.8%</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:1.5rem">
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;border:1px solid var(--border)">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink2);font-weight:600;margin-bottom:4px">Offer Accept Rate</div>
+          <div style="font-family:'Clash Display',sans-serif;font-size:26px;font-weight:700;color:var(--green);letter-spacing:-0.5px">51.3%</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;border:1px solid var(--border)">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink2);font-weight:600;margin-bottom:4px">Time to Hire</div>
+          <div style="font-family:'Clash Display',sans-serif;font-size:26px;font-weight:700;color:var(--accent);letter-spacing:-0.5px">24 days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-footer">
+    <span>DataSphere Analytics · HR Dashboard · Q2 2024</span>
+    <span>Sample data · <a href="index.html">← All Dashboards</a></span>
+  </div>
+</div>
+
+<script>
+const g='rgba(255,255,255,0.05)';const t='#8b949e';
+new Chart(document.getElementById('deptChart'),{
+  type:'bar',
+  data:{
+    labels:['Engineering','Sales','Operations','Product','HR','Finance'],
+    datasets:[{
+      data:[340,220,190,140,80,68],
+      backgroundColor:['#4493f8','#3fb950','#d29922','#bc8cff','#f472b6','#38bdf8'],
+      borderRadius:8,borderSkipped:false,barThickness:32
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:t,font:{size:11},maxRotation:20}},
+      y:{grid:{color:g},border:{dash:[4,4]},ticks:{color:t,font:{size:11}}}
+    }
+  }
+});
+new Chart(document.getElementById('salaryChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Below ₹5L','₹5–10L','₹10–20L','Above ₹20L'],
+    datasets:[{data:[18,34,29,19],backgroundColor:['#4493f8','#3fb950','#d29922','#bc8cff'],borderWidth:4,borderColor:'#161b22',hoverBorderColor:'#161b22'}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+'%'}}}}
+});
+new Chart(document.getElementById('attrChart'),{
+  type:'line',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[{
+      label:'Attrition %',
+      data:[9.1,9.8,10.2,11.0,10.7,11.3],
+      borderColor:'#f85149',
+      backgroundColor:'rgba(248,81,73,0.08)',
+      borderWidth:2.5,
+      pointBackgroundColor:'#f85149',
+      pointBorderColor:'#161b22',
+      pointBorderWidth:2,
+      pointRadius:5,
+      fill:true,tension:0.4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(1)+'%'}}},
+    scales:{
+      x:{grid:{color:g},ticks:{color:t,font:{size:12}}},
+      y:{grid:{color:g},border:{dash:[4,4]},ticks:{color:t,callback:v=>v+'%'},min:8,max:13}
+    }
+  }
+});
+</script>
+</body>
+</html>

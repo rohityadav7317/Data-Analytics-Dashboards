@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Performance Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fafaf8;
+    --surface: #fff;
+    --surface2: #f0efe9;
+    --text: #111110;
+    --text2: #6f6e69;
+    --border: rgba(0,0,0,0.09);
+    --blue: #1d4ed8;
+    --green: #15803d;
+    --orange: #c2410c;
+    --red: #b91c1c;
+    --purple: #6d28d9;
+    --accent: #0f766e;
+    --radius: 12px;
+  }
+  body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 1.5rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 { font-size: 19px; font-weight: 600; letter-spacing: -0.2px; }
+  header .meta { font-size: 12px; color: rgba(255,255,255,0.55); font-family: 'IBM Plex Mono', monospace; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 1.5rem; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 1.5rem; }
+  .grid-2-alt { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  .metric { background: var(--surface); border-radius: var(--radius); padding: 1.2rem 1.4rem; border: 1px solid var(--border); }
+  .metric-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .metric-value { font-size: 24px; font-weight: 600; line-height: 1; margin-bottom: 4px; font-family: 'IBM Plex Mono', monospace; }
+  .metric-delta { font-size: 12px; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .card { background: var(--surface); border-radius: var(--radius); padding: 1.4rem; border: 1px solid var(--border); }
+  .card-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text2); margin-bottom: 1rem; }
+  .pl-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .pl-row:last-child { border-bottom: none; }
+  .pl-row .val { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; }
+  .pl-highlight { background: var(--surface2); padding: 10px 12px; border-radius: 8px; margin-top: 6px; display: flex; justify-content: space-between; }
+  @media (max-width: 700px) {
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .grid-2, .grid-2-alt { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 Financial Performance Dashboard</h1>
+  <span class="meta">H1 · FY 2024</span>
+</header>
+<div class="container">
+  <div class="grid-4">
+    <div class="metric">
+      <div class="metric-label">Total Revenue</div>
+      <div class="metric-value" style="color:var(--blue)">₹4.8 Cr</div>
+      <div class="metric-delta up">↑ 22.4% YoY</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Net Profit</div>
+      <div class="metric-value" style="color:var(--green)">₹72.6L</div>
+      <div class="metric-delta up">Margin: 15.1%</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">EBITDA</div>
+      <div class="metric-value" style="color:var(--purple)">₹1.04 Cr</div>
+      <div class="metric-delta" style="color:var(--text2)">21.7% margin</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Burn Rate</div>
+      <div class="metric-value" style="color:var(--orange)">₹31.2L</div>
+      <div class="metric-delta down">↑ ₹2.1L vs last mo</div>
+    </div>
+  </div>
+
+  <div class="grid-2-alt" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-title">Revenue vs Expenses (₹ Lakhs)</div>
+      <div style="position:relative;height:230px"><canvas id="revExpChart" role="img" aria-label="Revenue vs expenses grouped bar chart Q1-Q4"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Expense Breakdown</div>
+      <div style="position:relative;height:230px"><canvas id="expBreakChart" role="img" aria-label="Expense category donut chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Cash Flow (₹ Lakhs)</div>
+      <div style="position:relative;height:210px"><canvas id="cashChart" role="img" aria-label="Monthly cash inflow and outflow line chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">P&amp;L Summary — H1 2024</div>
+      <div style="margin-top:4px">
+        <div class="pl-row">
+          <span style="color:var(--text2)">Gross Revenue</span>
+          <span class="val">₹4,82,00,000</span>
+        </div>
+        <div class="pl-row">
+          <span style="color:var(--text2)">(-) COGS</span>
+          <span class="val" style="color:var(--red)">-₹1,34,96,000</span>
+        </div>
+        <div class="pl-row">
+          <span style="font-weight:500">Gross Profit</span>
+          <span class="val" style="color:var(--green)">₹3,47,04,000</span>
+        </div>
+        <div class="pl-row">
+          <span style="color:var(--text2)">(-) Operating Exp</span>
+          <span class="val" style="color:var(--red)">-₹2,74,38,000</span>
+        </div>
+        <div class="pl-row">
+          <span style="font-weight:500">EBIT</span>
+          <span class="val">₹72,66,000</span>
+        </div>
+        <div class="pl-highlight">
+          <span style="font-weight:600;font-size:14px">Net Profit</span>
+          <span style="font-weight:600;font-size:14px;color:var(--green);font-family:'IBM Plex Mono',monospace">₹72,66,000 · 15.1%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const g = 'rgba(0,0,0,0.06)';
+const t = '#9ca3af';
+new Chart(document.getElementById('revExpChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Q1','Q2','Q3','Q4'],
+    datasets: [
+      { label:'Revenue', data:[98,114,122,148], backgroundColor:'#1d4ed8', borderRadius:4, borderSkipped:false },
+      { label:'Expenses', data:[84,91,98,110], backgroundColor:'#ec4899', borderRadius:4, borderSkipped:false }
+    ]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top',labels:{font:{size:12},boxWidth:12,padding:14}}}, scales:{x:{grid:{display:false}},y:{grid:{color:g},ticks:{callback:v=>'₹'+v+'L'}}}}
+});
+new Chart(document.getElementById('expBreakChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Payroll','COGS','Marketing','Infrastructure','Other'],
+    datasets:[{ data:[44,28,14,9,5], backgroundColor:['#1d4ed8','#15803d','#c2410c','#d97706','#6b7280'], borderWidth:3, borderColor:'#fff' }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'right',labels:{font:{size:12},boxWidth:12,padding:12,color:'#374151'}}}}
+});
+new Chart(document.getElementById('cashChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets: [
+      { label:'Cash Inflow', data:[78,91,85,104,98,122], borderColor:'#15803d', backgroundColor:'rgba(21,128,61,0.07)', borderWidth:2, fill:true, tension:0.4, pointRadius:3, pointBackgroundColor:'#15803d' },
+      { label:'Cash Outflow', data:[72,80,79,88,84,101], borderColor:'#c2410c', backgroundColor:'rgba(194,65,12,0.04)', borderWidth:2, fill:true, tension:0.4, pointRadius:3, pointBackgroundColor:'#c2410c', borderDash:[5,4] }
+    ]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top',labels:{font:{size:12},boxWidth:12,padding:14}}}, scales:{x:{grid:{color:g}},y:{grid:{color:g},ticks:{callback:v=>'₹'+v+'L'}}}}
+});
+</script>
+</body>
+</html>
